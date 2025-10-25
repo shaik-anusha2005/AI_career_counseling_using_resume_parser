@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recommendations</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(120deg, #e0eafc, #cfdef3);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .container { margin-top: 40px; margin-bottom: 40px; }
+    .summary-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    .skill-card {
+      border-radius: 12px;
+      background: #fff;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+    }
+    .skill-card:hover { transform: translateY(-4px); }
+    .skill-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #2d3a4b;
+    }
+    .back-btn {
+      margin-top: 30px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 1rem;
+    }
+    .back-btn:hover {
+      background: linear-gradient(90deg, #764ba2, #667eea);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="header-title text-center">📚 Skill Recommendations</h1>
+
+    <!-- Summary Card -->
+    <div class="summary-card">
+      <h4>Role: <strong>{{ resume.role.name|default:"No Role" }}</strong></h4>
+      <p><strong>Match Score:</strong> {{ resume.match_score }}%</p>
+      <div class="progress mb-2">
+        <div class="progress-bar 
+          {% if resume.match_score >= 70 %}bg-success
+          {% elif resume.match_score >= 40 %}bg-warning
+          {% else %}bg-danger{% endif %}"
+          role="progressbar" 
+          style="width: {{ resume.match_score }}%;" 
+          aria-valuenow="{{ resume.match_score }}" 
+          aria-valuemin="0" 
+          aria-valuemax="100">
+          {{ resume.match_score }}%
+        </div>
+      </div>
+      <p><strong>Missing Skills:</strong> {{ missing_skills|length }}</p>
+      {% if missing_skills %}
+        <p><strong>Missing Skills List:</strong> {{ missing_skills|join:", " }}</p>
+      {% endif %}
+    </div>
+
+    {% if missing_skills %}
+      <div class="row g-4">
+        {% for skill, links in learning_links.items %}
+          <div class="col-md-6 col-lg-4">
+            <div class="skill-card">
+              <p class="skill-title">⚡ {{ skill|title }}</p>
+              {% for label, url in links %}
+                <a href="{{ url }}" target="_blank" class="btn btn-outline-primary btn-sm">🔗 {{ label }}</a><br>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-center text-success fs-5">🎉 No missing skills detected for this role! 🚀</p>
+    {% endif %}
+    {% if resume.role %}
+      <div style="margin-top: 20px;">
+        <a href="{{ linkedin_url }}" target="_blank" 
+          style="background-color:#0A66C2; color:white; padding:10px 20px; 
+              border-radius:6px; text-decoration:none; font-weight:bold;">
+              🔗 Search {{ resume.role.name }} Jobs on LinkedIn
+       </a>
+     </div>
+    {% endif %}
+
+    <div class="text-center">
+      <a href="{% url 'home' %}" class="back-btn">⬅ Back to Home</a>
+    </div>
+  </div>
+</body>
+</html>

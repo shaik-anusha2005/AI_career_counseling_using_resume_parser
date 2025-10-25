@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏠 Home - Resume Screening</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      font-family: 'Segoe UI', sans-serif;
+      color: #333;
+    }
+    .navbar {
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .card {
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+    }
+    .progress {
+      height: 25px;
+      border-radius: 12px;
+    }
+    .btn-gradient {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+    }
+    .btn-gradient:hover {
+      background: linear-gradient(90deg, #764ba2, #667eea);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🌐 Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="#">📂 Resume Screening</a>
+      <div class="d-flex">
+        <a href="{% url 'export_csv' %}" class="btn btn-outline-success me-2">📊 Export CSV</a>
+        <a href="{% url 'export_pdf' %}" class="btn btn-outline-danger me-3">📄 Export All PDF</a>
+        <a href="{% url 'logout' %}" class="btn btn-gradient">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 📤 Upload Section -->
+  <div class="container mt-5">
+    <div class="card p-4">
+      <h3 class="mb-4">📤 Upload Resume</h3>
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">🎯 Choose Job Role</label>
+            <select name="category" class="form-select">
+              <option value="" disabled selected>🔽 Select a role</option>
+              {% for role in job_roles %}
+                <option value="{{ role.name }}">{{ role.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">📝 Job Description (optional)</label>
+            <input type="text" name="job_desc" class="form-control" placeholder="Enter job description...">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">📎 Upload Resume</label>
+          <input type="file" name="resume_file" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-gradient">🚀 Upload & Analyze</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 📑 Resume List -->
+  <div class="container mt-5">
+    <h3 class="mb-4 text-white">📑 Your Uploaded Resumes</h3>
+    <div class="row">
+      {% for resume in resumes %}
+        <div class="col-md-6 mb-4">
+          <div class="card p-3">
+            <h5>👤 {{ resume.name }}</h5>
+            <p>📧 Email: {{ resume.email }}</p>
+            <p>📞 Phone: {{ resume.phone }}</p>
+            <p>💼 Role: <b>{{ resume.role }}</b></p>
+            <p>⏰ Uploaded: {{ resume.uploaded_at|date:"Y-m-d H:i" }}</p>
+            
+            <!-- 📊 Progress Bar -->
+            <label>🎯 Match Score:</label>
+            <div class="progress mb-2">
+              <div class="progress-bar bg-success" role="progressbar" 
+                   style="width: {{ resume.match_score }}%;" 
+                   aria-valuenow="{{ resume.match_score }}" aria-valuemin="0" aria-valuemax="100">
+                   {{ resume.match_score }}%
+              </div>
+            </div>
+
+            <!-- 🔗 Actions -->
+            <div class="d-flex justify-content-between">
+              <a href="{% url 'recommendations' %}?resume_id={{ resume.id }}" class="btn btn-info btn-sm">📚 View Recommendations</a>
+              <a href="{% url 'export_resume_pdf' resume.id %}" class="btn btn-outline-danger btn-sm">⬇ PDF Report</a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-white">⚠ No resumes uploaded yet. Start by uploading one above ⬆</p>
+      {% endfor %}
+    </div>
+  </div>
+
+</body>
+</html>
